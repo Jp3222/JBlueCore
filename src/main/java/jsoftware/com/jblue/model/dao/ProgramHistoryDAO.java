@@ -57,14 +57,14 @@ public class ProgramHistoryDAO extends AbstractDAO {
     }
 
     private boolean insert(JDBConnection connection, ProgramHistoryDTO dto, int type_mov) throws SQLException, CorruptInsertionException, KeyNotGenerateException {
-        boolean res = false;
+        boolean res;
         String query = """
                        INSERT INTO hys_program_history 
                        (transaction_id, type_mov, affected_table, enty_id, description, db_user, committee_id, office_id, employee_id) 
                        VALUES(?,?,?,?,?,USER(),?,?,?)
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            if (res) {
+            if (dto.getTransaction_id() != -1) {
                 ps.setInt(1, dto.getTransaction_id());
             } else {
                 ps.setNull(1, Types.INTEGER);

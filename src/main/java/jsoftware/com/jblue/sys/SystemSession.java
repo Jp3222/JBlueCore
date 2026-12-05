@@ -16,6 +16,7 @@ import jsoftware.com.jblue.model.dto.EmployeeUserDTO;
 import jsoftware.com.jblue.model.dto.InstanceAuthDTO;
 import jsoftware.com.jblue.model.dto.ProgramHistoryDTO;
 import jsoftware.com.jblue.model.dto.SessionDTO;
+import jsoftware.com.jblue.model.dto.TransactionHistoryDTO;
 import jsoftware.com.jblue.model.exp.SystemException;
 import jsoftware.com.jblue.sys.app.AppConfig;
 import jsoftware.com.jblue.utils.Func;
@@ -275,9 +276,9 @@ public class SystemSession implements LocalSession<EmployeeUserDTO>, Serializabl
         DeviceHistoryDTO dto = new DeviceHistoryDTO();
 
         // 1. Asignación segura del instance_id
-        if (current_instance != null && current_instance.getId() != null) {
+        if (current_instance != null) {
             try {
-                dto.setInstance_id(Integer.parseInt(current_instance.getId()));
+                dto.setInstance_id(current_instance.getId());
             } catch (NumberFormatException e) {
                 dto.setInstance_id(0);
             }
@@ -295,24 +296,30 @@ public class SystemSession implements LocalSession<EmployeeUserDTO>, Serializabl
     }
 
     public ProgramHistoryDTO getProgramHistoryDTO(int table, int enty) {
-        ProgramHistoryDTO dto = new ProgramHistoryDTO();
-        dto.setAffected_table(table);
-        dto.setEnty_id(enty);
-        dto.setEmployee_id(current_employee.getId());
-        dto.setOffice_id(Integer.parseInt(current_instance.getOfficeId()));
-        dto.setCommittee_id(Integer.parseInt(current_instance.getCommitteeId()));
-        dto.setDevice_bitacore(true);
-        return dto;
+        return getProgramHistoryDTO(-1, table, enty, true);
     }
 
     public ProgramHistoryDTO getProgramHistoryDTO(int table, int enty, boolean device_bitacore) {
+        return getProgramHistoryDTO(-1, table, enty, device_bitacore);
+    }
+
+    public ProgramHistoryDTO getProgramHistoryDTO(int transaction_id, int table, int enty, boolean device_bitacore) {
         ProgramHistoryDTO dto = new ProgramHistoryDTO();
+        dto.setTransaction_id(transaction_id);
         dto.setAffected_table(table);
         dto.setEnty_id(enty);
+        dto.setCommittee_id(current_instance.getCommittee_id());
+        dto.setOffice_id(current_instance.getOffice_id());
         dto.setEmployee_id(current_employee.getId());
-        dto.setOffice_id(Integer.parseInt(current_instance.getOfficeId()));
-        dto.setCommittee_id(Integer.parseInt(current_instance.getCommitteeId()));
         dto.setDevice_bitacore(device_bitacore);
         return dto;
     }
+
+    public TransactionHistoryDTO getTransactionHistoryDTO(TransactionHistoryDTO dto) {
+        dto.setCommittee_id(current_instance.getCommittee_id());
+        dto.setOffice_id(current_instance.getOffice_id());
+        dto.setEmployee_id(current_employee.getId());
+        return dto;
+    }
+
 }

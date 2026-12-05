@@ -69,7 +69,7 @@ public class LoginService extends AbstractService {
 
             // [1] ENCRIPTAR EL USUARIO DE FORMA DETERMINISTA PARA LA BÚSQUEDA INDEXADA
             String secureUser = DeterministicCrypto.encryp(user, SYSTEM_PEPPER);
-            Optional<EmployeeUserDTO> option = employee_dao.get(connection, Integer.parseInt(ss.getCurrent_instance().getOfficeId()), secureUser);
+            Optional<EmployeeUserDTO> option = employee_dao.get(connection, ss.getCurrent_instance().getOffice_id(), secureUser);
 
             if (option.isEmpty()) {
                 log("INTENTO DE INICIO DE SESION FALLIDO (USUARIO INEXISTENTE): USUARIO=%s".formatted(user));

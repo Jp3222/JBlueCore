@@ -46,7 +46,7 @@ public class DeviceHistoryDAO {
         try (PreparedStatement ps = connection.getNewPreparedStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             // Asignación de parámetros numéricos y textuales capturados por el DTO
-            if (dto.getTransaction_id() == 0) {
+            if (dto.getTransaction_id() == -1) {
                 ps.setNull(1, Types.INTEGER);
             } else {
                 ps.setInt(1, dto.getTransaction_id());

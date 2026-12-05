@@ -26,14 +26,14 @@ public class TransactionHistoryDTO implements Serializable {
     private LocalDateTime date_register;
 
     public TransactionHistoryDTO() {
-        this.id = 0;
-        this.type_mov = 0;
-        this.module_id = 0;
-        this.affected_table = 0;
+        this.id = -1;
+        this.type_mov = -1;
+        this.module_id = -1;
+        this.affected_table = -1;
         this.observation = null;
-        this.committee_id = 0;
-        this.office_id = 0;
-        this.employee_id = 0;
+        this.committee_id = -1;
+        this.office_id = -1;
+        this.employee_id = -1;
         this.date_register = null;
     }
 

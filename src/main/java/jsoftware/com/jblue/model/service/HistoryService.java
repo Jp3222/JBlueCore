@@ -2,6 +2,7 @@ package jsoftware.com.jblue.model.service;
 
 import java.net.UnknownHostException;
 import java.sql.SQLException;
+import jsoftware.com.jblue.model.abst.AbstractService;
 import jsoftware.com.jblue.model.dao.DeviceHistoryDAO;
 import jsoftware.com.jblue.model.dao.ProgramHistoryDAO;
 import jsoftware.com.jblue.model.dto.DeviceHistoryDTO;
@@ -18,13 +19,14 @@ import jsoftware.com.jutil.db.JDBConnection;
  *
  * @author juanp
  */
-public class HistoryService {
+public class HistoryService extends AbstractService {
 
     private final ProgramHistoryDAO history_dao;
     private final DeviceHistoryDAO device_dao;
 
-    public HistoryService(boolean flag_dev_log, String name_module) {
-        this.history_dao = new ProgramHistoryDAO(flag_dev_log, name_module);
+    public HistoryService(boolean dev_flag, String process_name) {
+        super(dev_flag, process_name);
+        this.history_dao = new ProgramHistoryDAO(dev_flag, process_name);
         this.device_dao = new DeviceHistoryDAO();
     }
 
@@ -42,6 +44,8 @@ public class HistoryService {
      * @throws SQLException Si ocurre un fallo de persistencia en la BD.
      * @throws UnknownHostException Si falla la resolución de red del
      * dispositivo.
+     * @throws jsoftware.com.jblue.model.exp.imp.CorruptInsertionException
+     * @throws jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException
      */
     public boolean insert(JDBConnection connection, SystemSession ss, ProgramHistoryDTO dto)
             throws ServiceException, SQLException, UnknownHostException, CorruptInsertionException, KeyNotGenerateException {
