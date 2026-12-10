@@ -42,7 +42,7 @@ public class TransactionHistoryDAO extends AbstractDAO {
         }
 
         String sql = """
-                     INSERT INTO program_history
+                     INSERT INTO hys_transaction_history
                      (type_mov, module_id, affected_table, observation, status, committee_id, office_id, employee_id, date_register)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                      """;
@@ -97,7 +97,7 @@ public class TransactionHistoryDAO extends AbstractDAO {
             return false;
         }
         String sql = """
-                     UPDATE program_history
+                     UPDATE hys_transaction_history
                      SET status = 1
                      WHERE id = ?
                      """;

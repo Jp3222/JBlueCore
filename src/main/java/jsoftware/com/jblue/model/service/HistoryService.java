@@ -201,6 +201,37 @@ public class HistoryService extends AbstractService {
         return res;
     }
 
+    public boolean select(JDBConnection connection, SystemSession ss, ProgramHistoryDTO dto)
+            throws ServiceException, SQLException, UnknownHostException, CorruptInsertionException, KeyNotGenerateException {
+
+        if (connection == null || ss == null || dto == null) {
+            throw new ServiceException(0, "PARAMETROS DE HISTORIAL INVALIDOS");
+        }
+
+        // 1. Inserción en bitácora de programa
+        boolean res = history_dao.select(connection, dto);
+        if (!res) {
+            throw new ServiceException(1, "REGISTRO EN BITACORA CORRUPTO O NO REALIZADO");
+        }
+
+        //SE VALIDA SI EL MOVIMIENTO DEBE REGISTRAR EL DISPOSITIVO
+        if (!dto.isDevice_bitacore()) {
+            return res;
+        }
+
+        // 2. Construcción e inserción en historial de dispositivo
+        DeviceHistoryDTO dev = ss.getNewDeviceHistoryDTO();
+        dev.setTransaction_id(dto.getTransaction_id());
+        dev.setHistory_id(dto.getId());
+
+        res = device_dao.insert(connection, dev);
+        if (!res) {
+            throw new ServiceException(2, "REGISTRO DEL DISPOSITIVO CORRUPTO O NO REALIZADO");
+        }
+
+        return res;
+    }
+
     public String currentUser(JDBConnection connection) throws SQLException {
         return history_dao.getCurrentDBUser(connection);
     }

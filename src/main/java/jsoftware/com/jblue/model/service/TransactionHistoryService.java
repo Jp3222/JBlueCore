@@ -12,29 +12,25 @@ import jsoftware.com.jblue.model.exp.ServiceException;
 import jsoftware.com.jblue.sys.SystemSession;
 import jsoftware.com.jutil.db.JDBConnection;
 
-
 /**
  *
  * @author juanp
  */
 public class TransactionHistoryService extends AbstractService {
 
-    private TransactionHistoryDAO dao;
+    private final TransactionHistoryDAO dao;
 
     public TransactionHistoryService(boolean dev_flag, String process_name) {
         super(dev_flag, process_name);
-        this.dao = new TransactionHistoryDAO(dev_flag, user_message);
+        this.dao = new TransactionHistoryDAO(dev_flag, process_name);
     }
 
     public boolean insert(JDBConnection connection, SystemSession ss, TransactionHistoryDTO dto) throws SQLException, ServiceException {
-        if (connection == null || dto == null) {
-            return false;
-        }
-        boolean ok = false;
+        boolean res;
         try {
             connection.setAutoCommit(false);
-            ok = dao.insert(connection, dto);
-            if (!ok) {
+            res = dao.insert(connection, dto);
+            if (!res) {
                 throw new ServiceException(1, "TRANSACCION NO REGISTRADA");
             }
             connection.commit();

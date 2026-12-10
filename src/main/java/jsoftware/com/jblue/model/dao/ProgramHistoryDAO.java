@@ -6,8 +6,12 @@ package jsoftware.com.jblue.model.dao;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
 import jsoftware.com.jblue.model.dto.ProgramHistoryDTO;
 import jsoftware.com.jblue.model.exp.imp.CorruptInsertionException;
 import jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException;
@@ -113,5 +117,68 @@ public class ProgramHistoryDAO extends AbstractDAO {
             }
         }
         return null;
+    }
+
+    public int getCount(JDBConnection connection) throws SQLException {
+        int res = 0;
+        String query = """
+                            SELECT COUNT(*) FROM vwh_program_history
+                       """;
+        DefaultTableModel model;
+        try (PreparedStatement ps = connection.getNewPreparedStatement(query); ResultSet rs = ps.executeQuery();) {
+            if (rs.next()) {
+                res = rs.getInt(1);
+            }
+        }
+        return res;
+
+    }
+
+    public int getSearchCount(JDBConnection connection, int min, int max) throws SQLException {
+        int res = 0;
+        String query = """
+                            SELECT COUNT(*) FROM vwh_program_history WHERE id BETWEEN ? AND ?
+                       """;
+        DefaultTableModel model;
+        try (PreparedStatement ps = connection.getNewPreparedStatement(query);) {
+            ps.setInt(1, min);
+            ps.setInt(2, max);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    res = rs.getInt(1);
+                }
+            }
+        }
+        return res;
+
+    }
+
+    public DefaultTableModel getModel(JDBConnection connection, int min, int max) throws SQLException {
+        String query = """
+                            SELECT ID, ID_TRANSACCIONAL, TIPO_MOV, MOVIMIENTO, EMPLEADO, FECHA_REGISTRO FROM vwh_program_history WHERE id BETWEEN ? AND ?
+                       """;
+        DefaultTableModel model;
+        try (PreparedStatement ps = connection.getNewPreparedStatement(query);) {
+            ps.setInt(1, min);
+            ps.setInt(2, max);
+            try (ResultSet rs = ps.executeQuery()) {
+                ResultSetMetaData md = rs.getMetaData();
+                model = new DefaultTableModel();
+                int size = md.getColumnCount();
+                String aux[] = new String[size];
+                for (int i = 0; i < md.getColumnCount(); i++) {
+                    model.addColumn(md.getColumnLabel(i + 1));
+                    aux[i] = md.getColumnLabel(i + 1);
+                }
+                while (rs.next()) {
+                    List<String> v = new ArrayList<>(size);
+                    for (String i : aux) {
+                        v.add(rs.getString(i));
+                    }
+                    model.addRow(v.toArray(Object[]::new));
+                }
+            }
+        }
+        return model;
     }
 }
